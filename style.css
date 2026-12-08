@@ -114,6 +114,7 @@ body {
   color: var(--text);
   line-height: 1.6;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -1336,8 +1337,8 @@ button {
 
 #game-table th,
 #game-table td {
-  width: clamp(40px, 8vw, 60px);
-  height: clamp(40px, 8vw, 60px);
+  width: min(clamp(40px, 8vw, 60px), var(--cell-fit, 100vmax));
+  height: min(clamp(40px, 8vw, 60px), var(--cell-fit, 100vmax));
   text-align: center;
   vertical-align: middle;
   font-size: clamp(1rem, 2.2vw, 1.35rem);
@@ -1508,8 +1509,8 @@ button {
 /* large grids */
 #game-table.large-grid th,
 #game-table.large-grid td {
-  width: clamp(32px, 6vw, 48px);
-  height: clamp(32px, 6vw, 48px);
+  width: min(clamp(32px, 6vw, 48px), var(--cell-fit, 100vmax));
+  height: min(clamp(32px, 6vw, 48px), var(--cell-fit, 100vmax));
   font-size: clamp(.86rem, 1.8vw, 1.08rem);
 }
 
@@ -1725,8 +1726,8 @@ footer a:hover { color: var(--primary); }
   .screen { padding: var(--s5) var(--s4) var(--s5) var(--s6); }
   .game-title { font-size: 1.35rem; }
   #game-table th, #game-table td {
-    width: clamp(34px, 10vw, 50px);
-    height: clamp(34px, 10vw, 50px);
+    width: min(clamp(34px, 10vw, 50px), var(--cell-fit, 100vmax));
+    height: min(clamp(34px, 10vw, 50px), var(--cell-fit, 100vmax));
   }
 }
 
@@ -2178,7 +2179,7 @@ footer a:hover { color: var(--primary); }
 }
 
 
-/* Short phones: preserve hierarchy, but allow scrolling instead of crushing content. */
+/* Short phones: keep everything in the first view; scrolling is only a fallback below ~600px. */
 @media (max-width: 520px) and (max-height: 680px) {
   body.menu-active,
   body.tutorial-active {
@@ -2194,6 +2195,8 @@ footer a:hover { color: var(--primary); }
     min-height: calc(100dvh - 12px);
     overflow: visible;
   }
+
+  body.menu-active #main-menu { margin: 6px auto; }
 
   body.tutorial-active .tutorial-stage {
     display: flex;
@@ -2254,6 +2257,50 @@ footer a:hover { color: var(--primary); }
     max-width: 1100px;
     width: 92%;
   }
+}
+
+/* Tablet & desktop: every screen fits the first view, footer included.
+   The game page takes the height left by the footer and the grid cells shrink
+   to the space the grid wrapper actually has (container query units). */
+@media (min-width: 521px) {
+  /* A definite height is needed for the grid wrapper's cqh units to resolve. */
+  body.game-active { height: 100dvh; }
+  body.game-active #game-screen {
+    min-height: auto;
+    flex: 1 1 0;
+  }
+  #grid-wrapper { container-type: size; }
+  /* (n+1) cells + (n+2) × 5px spacing + 20px padding + 3px border + margin */
+  #game-table[data-grid-size="4"] { --cell-fit: calc((100cqh - 56px) / 5); }
+  #game-table[data-grid-size="6"] { --cell-fit: calc((100cqh - 66px) / 7); }
+  #game-table[data-grid-size="8"] { --cell-fit: calc((100cqh - 76px) / 9); }
+
+  /* Tutorial board follows the viewport height, not only the width. */
+  .tut-demo { width: min(100%, calc(430px + var(--s6)), calc(100dvh - 415px)); }
+}
+
+/* Short desktop windows (1280×720, 1366×768…): tighter margins instead of a longer page. */
+@media (min-width: 521px) and (max-height: 820px) {
+  .screen {
+    margin-top: var(--s3);
+    margin-bottom: var(--s3);
+    padding-top: var(--s5);
+    padding-bottom: var(--s5);
+  }
+  .hero { margin-top: var(--s2); }
+  .tagline { margin-top: var(--s4); }
+  .menu-options { margin-top: var(--s5); gap: var(--s4); }
+
+  #tutorial-screen h2 { margin: var(--s2) 0 var(--s5); }
+  .tut-demo { width: min(100%, calc(430px + var(--s6)), calc(100dvh - 365px)); }
+
+  #game-header { min-height: 54px; }
+  #game-header .back-button { width: 44px; height: 44px; }
+  .game-info { padding: 4px; }
+  .game-stat { padding: 3px var(--s3); }
+  #grid-wrapper { padding: 4px 0; }
+  #bottom-bar { padding: var(--s2) 0 var(--s1); }
+  .mode-choice { min-height: 48px; }
 }
 
 /* ============================================

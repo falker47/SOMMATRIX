@@ -52,9 +52,12 @@ The test suite covers:
 - a globally unique puzzle whose individual row subset sum is ambiguous;
 - a genuinely ambiguous puzzle;
 - generated 4x4, 6x6 and 8x8 boards;
-- consistency between the hidden solution and the published row/column targets.
+- consistency between the hidden solution and the published row/column targets;
+- layout: every screen and state (menu, tutorial steps, 4x4/6x6/8x8 games, victory and defeat dialogs, in Italian and English) fits the first view with no vertical scrolling at 390x664, 768x1024, 1280x720 and 1440x900.
 
-GitHub Actions runs these tests on pushes to `main` and on pull requests. The workflow also checks the JavaScript syntax and a specific HTML formatting issue. It does not constitute a browser gameplay test or an independent security audit.
+The layout test drives a local headless Chrome through the DevTools protocol with Node's built-in WebSocket; it is skipped when no Chrome is found (set `CHROME_PATH` to point at one).
+
+GitHub Actions runs these tests on pushes to `main` and on pull requests. The workflow also checks the JavaScript syntax and a specific HTML formatting issue. The tests are not a full gameplay test or an independent security audit.
 
 ## Repository map
 
